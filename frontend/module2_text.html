@@ -1,0 +1,33 @@
+<div id="module-text-search" class="module">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+        <!-- Name Search -->
+        <div class="card" style="position: relative; overflow: visible;">
+            <h3 style="margin-bottom: 15px; color: var(--accent-teal);">Search by Criminal Name</h3>
+            <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 15px;">Fuzzy matching via BM25 & RapidFuzz</p>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="name-search-input" placeholder="Enter name (e.g. John Doe)..." autocomplete="off">
+                <button class="btn" onclick="executeManualSearch('name')">SEARCH</button>
+            </div>
+            <div id="name-suggestions" class="suggestions-box" style="top: calc(100% + 5px); display: none; position: absolute; width: 100%;"></div>
+        </div>
+
+        <!-- Crime Type Search -->
+        <div class="card" style="position: relative; overflow: visible;">
+            <h3 style="margin-bottom: 15px; color: var(--accent-teal);">Search by Crime Type</h3>
+            <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 15px;">Find records matching specific incidents</p>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="crime-search-input" placeholder="Enter crime (e.g. Robbery)..." autocomplete="off">
+                <button class="btn" onclick="executeManualSearch('crime')">SEARCH</button>
+            </div>
+            <div id="crime-suggestions" class="suggestions-box" style="top: calc(100% + 5px); display: none; position: absolute; width: 100%;"></div>
+        </div>
+    </div>
+
+    <!-- Search Results List -->
+    <div id="search-results-container" style="display: none;">
+        <h3 id="search-results-title" style="margin-bottom: 20px; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px;">Search Results</h3>
+        <div id="search-results-list" style="display: grid; gap: 15px;">
+            <!-- Rendered via JS -->
+        </div>
+    </div>
+</div>

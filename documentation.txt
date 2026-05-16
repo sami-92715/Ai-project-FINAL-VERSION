@@ -1,0 +1,146 @@
+================================================================================
+THEMIS AI CRIMINAL INTELLIGENCE PLATFORM - COMPREHENSIVE DOCUMENTATION
+================================================================================
+
+1. PROJECT OVERVIEW & WHAT IT CONTAINS
+--------------------------------------------------------------------------------
+The Themis AI project is a comprehensive desktop-based Criminal Intelligence System built using a Python Flask backend and a modern HTML/CSS/JS frontend interface via PyWebView. It acts as a localized platform for managing criminal records, analyzing crime hotspots, predicting recidivism likelihood using Machine Learning, and identifying individuals through biometric face recognition.
+
+The system uses a MySQL relational database to persist records permanently and employs several machine learning models (RandomForest, CoxPH, KMeans, DeepFace) to perform intelligence analytics.
+
+2. FEATURES
+--------------------------------------------------------------------------------
+- Dashboard Analytics: Real-time calculation of active criminals, crimes, open cases, demographic distributions (age, race, gender, mental states), and geographic hotspots.
+- Biometric Face Recognition (Module 1): Upload a face image to instantly search the database and find the registered criminal profile.
+- Hybrid Text & Crime Search (Module 2): A unified search engine that supports fuzzy string matching and keyword tokenization to find criminals by name or crime type.
+- Subject Registration & CRUD Management (Module 3): Register new criminals, upload their face images, and manage their records. It supports full create, read, delete functionality with cascading deletions.
+- Crime Record Plotting: Log new crimes onto a map interface or via text address. Automatically geocodes addresses to coordinates.
+- AI Recidivism Prediction: For any given criminal, the system calculates the probability of them reoffending, the predicted time until their next offense, and their danger level.
+- Geographic Hotspot Analysis (Module 5): An interactive map that automatically clusters crime data into "hotspots" to identify high-risk areas dynamically.
+- PDF Case Report Generation: Exports full intelligence profiles, complete with AI assessments and case histories, to professional PDF documents.
+
+3. DIRECTORY & FILE STRUCTURE
+--------------------------------------------------------------------------------
+ROOT FOLDER:
+- app.py: The main entry point. Sets up the Flask server, defines all REST API endpoints for the frontend, and initializes the PyWebView desktop window.
+- requirements.txt: Lists all Python package dependencies required to run the project.
+- seed_db.py / generate_data.py / clear_dummies.py / fix_coords.py / test_*.py: Various utility scripts used during development to populate mock data, fix database entries, and test specific modules (ArcGIS, DeepFace, DataFrames).
+
+BACKEND FOLDER (backend/):
+- db.py: Manages the MySQL connection pool. Provides `init_db()` to create tables from schema and `execute_query()` to handle database interactions.
+- geocode.py: Handles translating text addresses into latitude/longitude coordinates using a cascading API approach (ArcGIS -> Nominatim -> Google).
+- deepface_module.py: Implements facial recognition using the `deepface` library to find matches against the `images_data/` directory.
+- search_module.py: Implements the hybrid text search engine using BM25 and RapidFuzz to provide search suggestions.
+- hotspot_module.py: Uses K-Means clustering and the Folium library to generate interactive maps showing high-density crime areas.
+- likelihood_module.py: The core ML module. Handles training the models, enriching COMPAS dataset CSVs, and running live inferences to predict recidivism probability and generate SHAP explanations.
+- pdf_module.py: Uses ReportLab to generate highly formatted, exportable PDF reports of a criminal's profile and AI predictions.
+- sql/schema.sql: Contains the SQL DDL statements for initializing the database (tables: CRIMINAL, CRIME_RECORD, COMPAS_TRAINING_DATA).
+- images_data/: Directory storing uploaded biometric face images, named by CNIC (e.g., 12345.jpg).
+- csv_data/: Directory storing the training CSV dataset (train.csv and train_enriched.csv).
+- models/: Directory where trained ML models (xgb_model.pkl, cph_model.pkl, race_encoder.pkl) are saved.
+
+FRONTEND FOLDER (frontend/):
+- index.html: The main container UI, setting up the sidebar, navigation, and loading modules.
+- dashboard.html: The HTML layout for the statistics dashboard.
+- module1_face.html: The UI for the facial recognition upload form.
+- module2_text.html: The UI for the hybrid search engine interface.
+- module3_records.html: The massive UI for adding new criminals, plotting new crimes, and viewing full profile dossiers.
+- module5_hotspot.html: The UI wrapper for the Folium map and hotspot analytics.
+- css/: Contains stylesheets for the platform's aesthetics.
+- js/: Contains the client-side JavaScript logic to interact with the Flask API and manage DOM states.
+
+EXPORTS FOLDER (exports/):
+- Destination folder for all generated PDF case reports.
+
+
+4. ALGORITHMS & DETAILED CALCULATIONS
+--------------------------------------------------------------------------------
+
+A. AI Recidivism Prediction (Likelihood Module)
+The system predicts if a criminal will reoffend using two models: a Random Forest Classifier (for probability) and a Cox Proportional Hazards Model (for timeframe).
+1. Feature Enrichment:
+   - "Mental State Score": Derived from psychological states. Psychotic/Aggressive/Paranoid/Unstable = 0.8. Depressed/Anxious/Dissociative = 0.5. Calm/Others = 0.3.
+   - "Number_Of_Prior_Offenses": When live-predicting, it takes the actual prior crimes count of the individual and applies a 1.2x scaling multiplier (`Prior_Crimes_Count * 1.2`).
+2. Random Forest Classifier:
+   - Config: n_estimators=150, max_depth=5, max_features='log2', min_samples_leaf=4, class_weight='balanced'.
+   - The inputs pass through a `StandardScaler` pipeline to normalize numerical values.
+   - Outputs a probability (0.0 to 1.0).
+   - Danger Levels: Probability >= 0.70 (70%) is "High". Probability >= 0.30 (30%) is "Medium". Below 30% is "Low".
+3. Cox Proportional Hazards (CoxPH):
+   - Config: penalizer=0.1
+   - Calculates a survival curve based on the same features. It finds the median time where survival probability drops below 0.5 (50%), returning the number of `predicted_days` until the next offense.
+4. SHAP Explanations:
+   - Uses `shap.TreeExplainer` on the RandomForest classifier. It calculates the localized impact of every feature on the specific prediction, taking the top 3 absolute values to tell the user *why* the AI made its decision (e.g., Age: -0.15, Priors: +0.22).
+
+B. Hotspot Geographic Clustering
+To find areas of dense criminal activity:
+1. Model: Scikit-Learn `KMeans` clustering.
+2. N-Clusters Calculation: The algorithm dynamically calculates the number of clusters as `n_clusters = max(2, sqrt(Total_Crimes))`. It limits it to not exceed the total number of data points.
+3. Threshold: A calculated cluster is ONLY flagged as an official "Hotspot" if it contains >= 7 crime incidents.
+4. Dynamic Visual Radius: Calculates the Euclidean distance of all points in the cluster to the cluster's centroid. The map circle radius is `max(25, min(60, Average_Distance * 5000))`. This ensures scattered hotspots have larger radiuses than tightly packed ones.
+5. Primary Crime: Determines the dominant crime in the hotspot using a Counter on the `Crime_Type` column (`most_common(1)`).
+
+C. Biometric Facial Recognition
+1. Engine: DeepFace library utilizing the `VGG-Face` model architecture.
+2. Distance Metric: `cosine` similarity.
+3. Backend: `opencv` for face detection and extraction.
+4. Match Threshold: Compares the uploaded image against all images in `backend/images_data/`. It considers it a confirmed match ONLY if the cosine distance is `< 0.4`.
+
+D. Hybrid Text Search Engine
+Combines two search philosophies into a single score:
+1. BM25 (Okapi): A token-based, TF-IDF style algorithm. Excellent for matching exact keywords. Weight: 40% (0.4).
+2. RapidFuzz (WRatio): A Levenshtein distance-based fuzzy string matcher. Excellent for typos and partial strings. Weight: 60% (0.6).
+3. Calculation:
+   - BM25 scores are normalized by dividing by the maximum score in the set.
+   - Fuzzy scores are normalized by dividing by 100.
+   - Combined Score = (0.6 * Fuzzy) + (0.4 * BM25)
+   - Filters out any results where the Combined Score <= 0.1 (10% confidence).
+
+E. Geocoding Cascade Logic
+When a user inputs a text address instead of clicking the map:
+1. Cleans the input by stripping specific noise strings: "House no", "Plot #", "Flat no". Appends "Lahore, Pakistan" context.
+2. Priority 1 (ArcGIS): Pings `geocode.arcgis.com`. Accepts the result only if the confidence `score > 50`. (Best for residential block structures).
+3. Priority 2 (Nominatim): Pings OpenStreetMap as a fallback.
+4. Priority 3 (Google Maps): If `GOOGLE_MAPS_API_KEY` is present in the environment, uses Google as a last resort.
+5. Absolute Fallback: Returns coordinates `31.5204, 74.3587` (Center of Lahore) if all APIs fail or rate-limit.
+
+5. INSTRUCTIONS TO RUN ON ANY NEW MACHINE
+--------------------------------------------------------------------------------
+Follow these steps strictly to deploy the Themis AI Platform on a new machine:
+
+Prerequisites:
+- Install Python 3.9, 3.10, or 3.11.
+- Install MySQL Server and ensure it is running on default port 3306.
+
+Step 1: Setup the Database
+1. Open your MySQL command line or a tool like MySQL Workbench.
+2. Ensure you have a root user with an empty password (or modify `backend/db.py` `db_config` dictionary to match your MySQL credentials).
+3. The application will automatically create the `themis` database and tables on startup using the schema file.
+
+Step 2: Install Dependencies
+1. Open a terminal / command prompt.
+2. Navigate to the project folder containing `requirements.txt`:
+   `cd path/to/themis-ai`
+3. It is highly recommended to create a virtual environment:
+   `python -m venv venv`
+   `venv\Scripts\activate` (Windows) OR `source venv/bin/activate` (Mac/Linux)
+4. Install all required packages:
+   `pip install -r requirements.txt`
+
+Step 3: Setup Initial ML Data
+1. You must have a base training file inside `backend/csv_data/train.csv` (representing the raw COMPAS dataset) for the models to learn from.
+2. If the folder `backend/csv_data` does not exist, the app will create it on the first run, but you need to place `train.csv` inside it.
+
+Step 4: Launch the Application
+1. Run the main entry file:
+   `python app.py`
+2. First-time Boot sequence:
+   - It will detect if `train_enriched.csv` is missing and automatically enrich your data.
+   - It will train the Random Forest and CoxPH models and save them as `.pkl` files in `backend/models/`. This might take a minute.
+   - It will initialize the database.
+   - Finally, a standalone Desktop Window (PyWebView) will open automatically displaying the Themis interface.
+
+Troubleshooting:
+- If DeepFace throws weights download errors, allow it time to download the ~600MB VGG-Face model weights to your local `~/.deepface/weights` folder on the very first run.
+- Ensure ports 5000 (Flask default) is not being used by another application.
+================================================================================

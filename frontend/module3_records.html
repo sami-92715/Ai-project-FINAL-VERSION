@@ -1,0 +1,172 @@
+<div id="module-records" class="module">
+    <div style="display: flex; gap: 15px; margin-bottom: 30px; border-bottom: 1px solid var(--glass-border); padding-bottom: 20px;">
+        <button class="btn" onclick="showRecordTab('register')" id="tab-register">Register New Criminal</button>
+        <button class="btn" onclick="showRecordTab('add-crime')" id="tab-add-crime">Add Crime Record</button>
+        <button class="btn" onclick="showRecordTab('edit-delete')" id="tab-edit-delete">Edit / Delete Record</button>
+    </div>
+    
+    <!-- 3A: Register New Criminal -->
+    <div id="subtab-register" class="record-subtab">
+        <div class="card">
+            <h3 style="margin-bottom: 20px; color: var(--accent-teal);">Register New Criminal Identity</h3>
+            <form id="form-register" onsubmit="handleRegistration(event)">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="name" required placeholder="e.g. John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label>CNIC (Unique ID)</label>
+                        <input type="text" name="cnic" required placeholder="e.g. 123456789">
+                    </div>
+                    <div class="form-group">
+                        <label>Date of Birth</label>
+                        <input type="date" name="dob" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select name="gender" required>
+                            <option value="">Select Gender</option>
+                            <option>Male</option>
+                            <option>Female</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Race</label>
+                        <select name="race" required>
+                            <option value="">Select Race</option>
+                            <option>African-American</option>
+                            <option>Caucasian</option>
+                            <option>Hispanic</option>
+                            <option>Asian</option>
+                            <option>Native American</option>
+                            <option>Middle Eastern</option>
+                            <option>Pacific Islander</option>
+                            <option>Mixed</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Biometric Photo (Required)</label>
+                        <input type="file" name="image" required accept="image/*" style="padding: 9px 15px;">
+                    </div>
+                </div>
+                <button type="submit" class="btn" style="width: 100%; margin-top: 20px; padding: 15px;">COMMIT TO DATABASE</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3B: Add Crime Record -->
+    <div id="subtab-add-crime" class="record-subtab" style="display: none;">
+        <div class="card" style="margin-bottom: 20px;">
+            <h3 style="margin-bottom: 15px; color: var(--accent-teal);">Authenticate Subject</h3>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="add-crime-cnic" placeholder="Enter CNIC...">
+                <button type="button" class="btn" onclick="authenticateForCrime()">VERIFY</button>
+            </div>
+            <div id="add-crime-auth-result" style="margin-top: 15px;"></div>
+        </div>
+
+        <div id="add-crime-form-container" class="card" style="display: none;">
+            <h3 style="margin-bottom: 20px; color: var(--danger-red);">Log New Crime Incident</h3>
+            <form id="form-add-crime" onsubmit="handleAddCrime(event)">
+                <input type="hidden" name="cnic" id="hidden-cnic-add">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>Crime Type</label>
+                        <select name="type" required>
+                            <option value="">Select Crime Type</option>
+                            <optgroup label="High Severity">
+                                <option value="Murder">Murder</option>
+                                <option value="Homicide">Homicide</option>
+                                <option value="Terrorism">Terrorism</option>
+                                <option value="Rape">Rape</option>
+                                <option value="Kidnapping">Kidnapping</option>
+                            </optgroup>
+                            <optgroup label="Medium Severity">
+                                <option value="Assault">Assault</option>
+                                <option value="Robbery">Robbery</option>
+                                <option value="Armed Robbery">Armed Robbery</option>
+                                <option value="Fraud">Fraud</option>
+                                <option value="Arson">Arson</option>
+                            </optgroup>
+                            <optgroup label="Low Severity">
+                                <option value="Theft">Theft</option>
+                                <option value="Burglary">Burglary</option>
+                                <option value="Vandalism">Vandalism</option>
+                                <option value="Drug Possession">Drug Possession</option>
+                                <option value="DUI">DUI</option>
+                                <option value="Other">Other</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Crime Date</label>
+                        <input type="date" name="date" required>
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label>Location (Address)</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" name="location" id="crime-location-text" required placeholder="e.g. 123 Main St, City" style="flex: 1;">
+                            <button type="button" class="btn" style="padding: 0 15px; font-size: 0.8rem;" onclick="openMapPicker('add')">📍 PICK ON MAP</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Latitude (Manual Override)</label>
+                        <input type="number" step="any" name="lat" id="crime-lat" placeholder="Auto-calculated...">
+                    </div>
+                    <div class="form-group">
+                        <label>Longitude (Manual Override)</label>
+                        <input type="number" step="any" name="lng" id="crime-lng" placeholder="Auto-calculated...">
+                    </div>
+                    <div class="form-group">
+                        <label>Mental State During Incident</label>
+                        <select name="mental_state" required>
+                            <option value="">Select State</option>
+                            <option>Calm</option><option>Aggressive</option><option>Unstable</option>
+                            <option>Psychotic</option><option>Paranoid</option><option>Depressed</option>
+                            <option>Anxious</option><option>Manipulative</option><option>Remorseful</option>
+                            <option>Dissociative</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Case Status</label>
+                        <select name="status" required>
+                            <option>Open</option>
+                            <option>Under Investigation</option>
+                            <option>Convicted</option>
+                            <option>Resolved</option>
+                            <option>Closed</option>
+                            <option>Acquitted</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label>Officer Notes</label>
+                        <textarea name="notes" rows="3" placeholder="Detailed incident notes..."></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-danger" style="width: 100%; margin-top: 20px; padding: 15px;">LOG INCIDENT</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3C & 3D: Edit / Delete -->
+    <div id="subtab-edit-delete" class="record-subtab" style="display: none;">
+        <div class="card" style="margin-bottom: 20px;">
+            <h3 style="margin-bottom: 15px; color: var(--accent-teal);">Locate Subject</h3>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="edit-cnic" placeholder="Enter CNIC to Edit/Delete...">
+                <button type="button" class="btn" onclick="fetchForEdit()">LOCATE</button>
+            </div>
+        </div>
+        <div id="edit-container" style="display: none;">
+            <!-- Rendered via JS -->
+        </div>
+    </div>
+
+        <div id="edit-container" style="display: none;">
+            <!-- Rendered via JS -->
+        </div>
+    </div>
+</div>

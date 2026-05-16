@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THEMIS | AI Criminal Intelligence</title>
+    <link rel="stylesheet" href="css/themis.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div id="app-container">
+        <!-- Sidebar Navigation -->
+        <nav id="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon"></div>
+                <h2 style="font-size: 1.5rem; margin: 0; text-shadow: 0 0 10px var(--accent-teal-glow);">THEMIS</h2>
+            </div>
+            
+            <div class="nav-item active" onclick="loadModule('dashboard')" id="nav-dashboard">
+                <span>📊</span> Dashboard
+            </div>
+            <div class="nav-item" onclick="loadModule('module1_face')" id="nav-module1_face">
+                <span>👁</span> Face Search
+            </div>
+            <div class="nav-item" onclick="loadModule('module2_text')" id="nav-module2_text">
+                <span>🔍</span> Text Search
+            </div>
+            <div class="nav-item" onclick="loadModule('module3_records')" id="nav-module3_records">
+                <span>➕</span> Records
+            </div>
+            <div class="nav-item" onclick="loadModule('module5_hotspot')" id="nav-module5_hotspot">
+                <span>🗺</span> Hotspots
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main id="main-content">
+            <header id="top-header">
+                <h1 id="module-title">Intelligence Dashboard</h1>
+                <div id="world-state-toggle" class="world-state-toggle" onclick="toggleWorldState()">
+                    <span class="status-dot"></span>
+                    <span id="world-state-text">PEACEFUL</span>
+                </div>
+            </header>
+
+            <!-- Dynamic Module Content Container -->
+            <div id="module-container">
+                <!-- Content loaded dynamically from HTML files -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Universal Profile Modal -->
+    <div id="profile-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('profile-modal')">✕</span>
+            <div id="profile-modal-body">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Crime Detail Modal -->
+    <div id="crime-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('crime-modal')">✕</span>
+            <div id="crime-modal-body">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Map Picker Modal (Manual Override) -->
+    <div id="map-picker-modal" class="modal">
+        <div class="modal-content" style="width: 85%; height: 90%; display: flex; flex-direction: column; background: var(--bg-dark); padding: 25px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: var(--accent-teal); margin: 0; font-size: 1.4rem;">POINT-OF-INCIDENT SELECTOR</h2>
+                <button class="btn" onclick="closeModal('map-picker-modal')">CLOSE</button>
+            </div>
+            
+            <p style="color: var(--text-dim); margin-bottom: 15px; font-size: 0.9rem;">Use the internal search bar (top-left of map) to find an area, then click the exact spot.</p>
+
+            <div id="picker-map-container" style="flex: 1; border-radius: 15px; border: 1px solid var(--glass-border); overflow: hidden; position: relative;">
+                <iframe id="picker-map-frame" style="width: 100%; height: 100%; border: none;" src="about:blank"></iframe>
+            </div>
+            
+            <div style="margin-top: 25px; display: flex; justify-content: space-between; align-items: center;">
+                <div id="picker-status" style="color: var(--accent-teal); font-family: var(--font-heading); font-size: 0.9rem; letter-spacing: 1px;">WAITING FOR PIN...</div>
+                <button class="btn" onclick="confirmMapSelection()" style="padding: 15px 50px; background: var(--accent-teal); color: black; font-weight: 900;">CONFIRM COORDINATES</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/likelihood_widget.js"></script>
+    <script>
+        // Initial load
+        window.onload = () => {
+            loadModule('dashboard');
+        };
+    </script>
+</body>
+</html>

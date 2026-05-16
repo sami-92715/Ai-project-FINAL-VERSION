@@ -1,0 +1,47 @@
+<div id="module-dashboard" class="module">
+    <div class="stat-grid">
+        <div class="card stat-card">
+            <span class="stat-label">Total Criminals</span>
+            <span id="stat-total-criminals" class="stat-value">0</span>
+        </div>
+        <div class="card stat-card">
+            <span class="stat-label">Total Records</span>
+            <span id="stat-total-records" class="stat-value">0</span>
+        </div>
+        <div class="card stat-card">
+            <span class="stat-label">Active Cases</span>
+            <span id="stat-active-cases" class="stat-value">0</span>
+        </div>
+        <div class="card stat-card">
+            <span class="stat-label">Hotspots</span>
+            <span id="stat-hotspots" class="stat-value">0</span>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px;">
+        <div class="card">
+            <h3>Race Distribution</h3>
+            <div class="chart-container">
+                <canvas id="raceChart"></canvas>
+            </div>
+        </div>
+        <div class="card">
+            <h3>Gender Distribution</h3>
+            <div class="chart-container">
+                <canvas id="genderChart"></canvas>
+            </div>
+        </div>
+        <div class="card">
+            <h3>Mental State Distribution</h3>
+            <div class="chart-container">
+                <canvas id="mentalChart"></canvas>
+            </div>
+        </div>
+        <div class="card">
+            <h3>Age Distribution</h3>
+            <div class="chart-container">
+                <canvas id="ageChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
